@@ -8,7 +8,7 @@ AppBar pageAppBar(BuildContext context,
       (Theme.of(context).appBarTheme.titleTextStyle ?? const TextStyle())
           .copyWith(fontSize: 18, fontWeight: FontWeight.w600, height: 1.25);
   final text = TextPainter(
-    text: TextSpan(text: title, style: style),
+    text: TextSpan(text: title.toUpperCase(), style: style),
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),
   )..layout(maxWidth: math.max(1.0, MediaQuery.sizeOf(context).width - 136));
@@ -19,7 +19,7 @@ AppBar pageAppBar(BuildContext context,
     leading: leading,
     centerTitle: true,
     titleSpacing: 12,
-    title: Text(title,
+    title: Text(title.toUpperCase(),
         textAlign: TextAlign.center,
         softWrap: true,
         maxLines: null,

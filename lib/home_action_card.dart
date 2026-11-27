@@ -1,3 +1,4 @@
+import 'app_colors.dart';
 import 'package:flutter/material.dart';
 
 class HomeActionCard extends StatelessWidget {
@@ -50,7 +51,7 @@ class HomeActionCard extends StatelessWidget {
                                 child: FilledButton(
                                   onPressed: onStart,
                                   style: FilledButton.styleFrom(
-                                    backgroundColor: const Color(0xFFFF5F73),
+                                    backgroundColor: AppColors.primary,
                                     foregroundColor: Colors.white,
                                     minimumSize: const Size(64, 36),
                                     padding: const EdgeInsets.symmetric(

@@ -1,3 +1,4 @@
+import 'app_colors.dart';
 import 'page_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'asset_video_player.dart';
@@ -60,7 +61,7 @@ class _SectionMediaCarouselState extends State<SectionMediaCarousel> {
                         return Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 2),
                             child: Material(
-                              color: const Color(0xFFFF5F73),
+                              color: AppColors.primary,
                               borderRadius: BorderRadius.circular(14),
                               clipBehavior: Clip.antiAlias,
                               child: InkWell(

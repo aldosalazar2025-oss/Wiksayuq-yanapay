@@ -1,3 +1,4 @@
+import 'app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'video_previews.dart';
@@ -302,7 +303,7 @@ class PlayerCanvas extends StatelessWidget {
                                           duration.inMilliseconds)
                                       .clamp(0.0, 1.0),
                               onChanged: loading ? null : onSeek,
-                              activeColor: const Color(0xFFFF5F73),
+                              activeColor: AppColors.primary,
                               inactiveColor: Colors.white38,
                               semanticFormatterCallback: (value) => time(
                                   Duration(

@@ -1,3 +1,4 @@
+import 'app_colors.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
@@ -8,7 +9,7 @@ class DecisionWelcomeScreen extends StatelessWidget {
       required this.onSkip,
       required this.onNext});
   final VoidCallback onBack, onSkip, onNext;
-  static const coral = Color(0xFFFF5F73);
+  static const purple = AppColors.primary;
 
   @override
   Widget build(BuildContext context) => PopScope(
@@ -36,7 +37,7 @@ class DecisionWelcomeScreen extends StatelessWidget {
                               tooltip: 'Regresar',
                               onPressed: onBack,
                               icon: const Icon(Icons.arrow_back_ios_new,
-                                  size: 19, color: coral)),
+                                  size: 19, color: purple)),
                           SizedBox(
                               height: 30,
                               child: FilledButton(
@@ -45,7 +46,7 @@ class DecisionWelcomeScreen extends StatelessWidget {
                                     minimumSize: const Size(60, 30),
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 12),
-                                    backgroundColor: coral,
+                                    backgroundColor: purple,
                                     shape: const StadiumBorder(),
                                     textStyle: const TextStyle(fontSize: 12)),
                                 child: const Text('Omitir'),
@@ -61,7 +62,7 @@ class DecisionWelcomeScreen extends StatelessWidget {
                   return SingleChildScrollView(
                       child: Column(children: [
                     const SizedBox(height: 24),
-                    Image.asset('assets/images/bienvenida_ecografia.png',
+                    Image.asset('assets/images/bienvenida_bebe_visible.png',
                         key: const Key('ultrasound-illustration'),
                         width: imageSize,
                         height: imageSize,
@@ -103,7 +104,7 @@ class DecisionWelcomeScreen extends StatelessWidget {
                                       const EdgeInsets.symmetric(horizontal: 2),
                                   decoration: BoxDecoration(
                                       color: index == 1
-                                          ? coral
+                                          ? purple
                                           : const Color(0xFFF0F0F0),
                                       borderRadius: BorderRadius.circular(8)),
                                 )))),
@@ -113,7 +114,7 @@ class DecisionWelcomeScreen extends StatelessWidget {
                     child: FilledButton(
                         onPressed: onNext,
                         style: FilledButton.styleFrom(
-                            backgroundColor: coral,
+                            backgroundColor: purple,
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12))),
                         child: const Text('SIGUIENTE',

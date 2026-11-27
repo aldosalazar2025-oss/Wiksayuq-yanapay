@@ -1,3 +1,4 @@
+import 'app_colors.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
@@ -14,12 +15,8 @@ class MenuScreen extends StatefulWidget {
 }
 
 class _MenuScreenState extends State<MenuScreen> {
-  static const coral = Color(0xFFFF5F73);
+  static const purple = AppColors.primary;
   static const doctor = 'Dr. Lorem Ipsum is simply dummy';
-  static const disclaimerFirst =
-      "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged.";
-  static const disclaimerSecond =
-      'It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.';
   @override
   void initState() {
     super.initState();
@@ -44,7 +41,7 @@ class _MenuScreenState extends State<MenuScreen> {
                     Container(
                         width: 12,
                         decoration: BoxDecoration(
-                            color: coral,
+                            color: purple,
                             borderRadius: BorderRadius.circular(3))),
                     const SizedBox(width: 7),
                     Expanded(
@@ -56,7 +53,7 @@ class _MenuScreenState extends State<MenuScreen> {
                           minimumSize: const Size(0, 40),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 20, vertical: 10),
-                          backgroundColor: coral,
+                          backgroundColor: purple,
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(3))),
                       child: Text(MenuScreen.labels[index],
@@ -67,7 +64,7 @@ class _MenuScreenState extends State<MenuScreen> {
             ),
           const SizedBox(height: 20),
           const Center(
-              child: Text('Versión 1.0.2',
+              child: Text('Versión 1.2.1',
                   key: Key('app-version'),
                   style: TextStyle(color: Colors.grey, fontSize: 12))),
         ],
@@ -116,12 +113,11 @@ class _MenuScreenState extends State<MenuScreen> {
                                               0 => 'Sobre la aplicación',
                                               1 =>
                                                 'Credito/ respaldo\nInstitucional',
-                                              _ =>
-                                                'Descargo de\nresponsabilidad'
+                                              _ => 'TÉRMINOS Y\nCONDICIONES'
                                             },
                                             textAlign: TextAlign.center,
                                             style: const TextStyle(
-                                                color: coral,
+                                                color: purple,
                                                 fontSize: 21,
                                                 fontWeight: FontWeight.w600,
                                                 height: 1.15)))),
@@ -135,7 +131,7 @@ class _MenuScreenState extends State<MenuScreen> {
                               tooltip: 'Cerrar ventana',
                               onPressed: () => Navigator.of(context).pop(),
                               icon: const Icon(Icons.close,
-                                  color: coral, size: 26))),
+                                  color: purple, size: 26))),
                     ])),
               ))),
         ),
@@ -144,7 +140,7 @@ class _MenuScreenState extends State<MenuScreen> {
       padding: const EdgeInsets.only(bottom: 20),
       child: Text(text,
           style: const TextStyle(
-              color: coral, fontSize: 15, fontWeight: FontWeight.w500)));
+              color: purple, fontSize: 15, fontWeight: FontWeight.w500)));
   Widget paragraph(String text, {double bottom = 16}) => Padding(
       padding: EdgeInsets.only(bottom: bottom),
       child: Text(text,
@@ -165,15 +161,37 @@ class _MenuScreenState extends State<MenuScreen> {
           ],
         1 => [
             heading('Aplicación desarrollado por:'),
-            paragraph(doctor, bottom: 12),
+            paragraph('GRUPO SLZ', bottom: 12),
             paragraph(doctor, bottom: 24),
             heading('Agradecimiento:'),
             paragraph(doctor, bottom: 12),
             paragraph(doctor, bottom: 0),
           ],
         _ => [
-            paragraph(disclaimerFirst, bottom: 12),
-            paragraph(disclaimerSecond, bottom: 12)
+            heading('1. Finalidad y alcance'),
+            paragraph(
+                'Wiksayuq Yanapay, desarrollada por GRUPO SLZ, ofrece información sobre signos de alarma durante el embarazo y herramientas para organizar controles y contactos. Lee estos términos antes de utilizarla.'),
+            heading('2. Orientación de salud'),
+            paragraph(
+                'La información y los resultados de Consulta son orientativos: no constituyen un diagnóstico ni sustituyen la evaluación de un profesional. La ausencia de una alerta no garantiza que no exista un problema. Ante síntomas de alarma, busca atención médica sin esperar una respuesta por la app o por WhatsApp.'),
+            heading('3. Datos que ingresas'),
+            paragraph(
+                'Comprueba que el nombre, DNI, fecha de última regla, celular del doctor, contactos, controles y coordenadas sean correctos y estén actualizados. La semana de gestación es una estimación basada en la fecha registrada; confirma su interpretación con tu profesional de salud.'),
+            heading('4. Almacenamiento y privacidad'),
+            paragraph(
+                'Los datos del perfil, la foto elegida, los controles y los contactos se guardan localmente en el dispositivo. Esta versión no dispone de una cuenta ni de un servidor propio para sincronizarlos. Protege el acceso a tu teléfono. Las copias de seguridad del sistema pueden conservar datos según su configuración; borrar los datos de la app puede eliminar los registros locales.'),
+            heading('5. Servicios externos'),
+            paragraph(
+                'Los mapas usan OpenStreetMap y requieren conexión. Al abrir Google Maps se comparte el destino elegido con ese servicio; la ubicación de origen depende de los permisos que le concedas. Al abrir WhatsApp se proporciona el número del doctor y, cuando lo escribes, el mensaje preparado. Tú decides si lo envías. Las llamadas se abren en el marcador para que las confirmes. Estos servicios aplican sus propias condiciones y políticas de privacidad.'),
+            heading('6. Controles y recordatorios'),
+            paragraph(
+                'Los controles registrados no reservan citas en un establecimiento. Las alertas se muestran dentro de la app para los controles del día pendientes y no garantizan avisos con la aplicación cerrada. Confirma tus citas con el centro de salud y marca CONTROL CUMPLIDO únicamente después de asistir.'),
+            heading('7. Uso responsable y disponibilidad'),
+            paragraph(
+                'Usa la aplicación para su finalidad informativa y registra únicamente datos propios o que tengas autorización para utilizar. Los enlaces, mapas y comunicaciones dependen de la conexión y de las aplicaciones instaladas. No se garantiza la disponibilidad o respuesta de los contactos registrados.'),
+            heading('8. Actualizaciones'),
+            paragraph(
+                'Las funciones y estos términos pueden actualizarse en versiones posteriores. Revisa esta sección al actualizar la aplicación. Este texto describe el uso de la versión 1.2.1 y no limita los derechos que te correspondan conforme a la normativa aplicable.'),
           ],
       };
 }

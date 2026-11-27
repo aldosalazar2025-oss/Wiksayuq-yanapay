@@ -1,3 +1,4 @@
+import 'app_colors.dart';
 import 'package:flutter/material.dart';
 
 /// Presentación de marca: aparición, pausa y desvanecimiento.
@@ -79,7 +80,7 @@ class _SplashScreenState extends State<SplashScreen>
     );
     return Scaffold(
       key: const Key('splash'),
-      backgroundColor: const Color(0xFFFF5F73),
+      backgroundColor: AppColors.primary,
       body: SizedBox.expand(
         child: Center(
           child: Padding(

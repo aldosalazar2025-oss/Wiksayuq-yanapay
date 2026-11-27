@@ -1,3 +1,12 @@
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'daily_tips_screen.dart';
+import 'educational_videos_screen.dart';
+import 'dart:async';
+import 'prenatal_store.dart';
+import 'control_screens.dart';
+import 'profile_screen.dart';
+import 'app_colors.dart';
+import 'registration_screen.dart';
 import 'alarm_catalog.dart';
 import 'page_app_bar.dart';
 import 'menu_screen.dart';
@@ -10,7 +19,7 @@ import 'splash_screen.dart';
 import 'welcome_screen.dart';
 import 'decision_welcome_screen.dart';
 import 'connection_welcome_screen.dart';
-import 'home_action_card.dart';
+import 'pregnancy_home_screen.dart';
 import 'bleeding_detail_screen.dart';
 import 'headache_detail_screen.dart';
 import 'fever_detail_screen.dart';
@@ -20,7 +29,7 @@ import 'swelling_detail_screen.dart';
 import 'nausea_detail_screen.dart';
 import 'fetal_movement_detail_screen.dart';
 
-const coral = Color(0xFFFF5F73);
+const purple = AppColors.primary;
 const paper = Color(0xFFFBFBFB);
 const ink = Color(0xFF27232C);
 void main() => runApp(const YanapayApp());
@@ -31,22 +40,26 @@ class YanapayApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'Wiksayuq Yanapay',
+        locale: const Locale('es', 'PE'),
+        supportedLocales: const [Locale('es', 'PE')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           useMaterial3: true,
           scaffoldBackgroundColor: paper,
           colorScheme: ColorScheme.fromSeed(
-            seedColor: coral,
-            primary: coral,
+            seedColor: purple,
+            primary: purple,
             surface: paper,
           ),
           appBarTheme: const AppBarTheme(
-            backgroundColor: paper,
-            foregroundColor: ink,
+            backgroundColor: purple,
+            foregroundColor: Colors.white,
+            surfaceTintColor: Colors.transparent,
             centerTitle: true,
             elevation: 0,
             titleTextStyle: TextStyle(
-              color: ink,
+              color: Colors.white,
               fontSize: 18,
               fontWeight: FontWeight.w600,
             ),
@@ -61,7 +74,7 @@ class YanapayApp extends StatelessWidget {
           ),
           filledButtonTheme: FilledButtonThemeData(
             style: FilledButton.styleFrom(
-              backgroundColor: coral,
+              backgroundColor: purple,
               foregroundColor: Colors.white,
               minimumSize: const Size.fromHeight(48),
               shape: RoundedRectangleBorder(
@@ -92,6 +105,19 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   late String page = widget.initialPage;
   final List<String> history = [];
+  final prenatal = PrenatalStore.instance;
+  Timer? alertTimer;
+  void refreshAlerts() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    alertTimer?.cancel();
+    prenatal.removeListener(refreshAlerts);
+    super.dispose();
+  }
+
   static const completedWelcomeKey = 'completed_welcome';
   late final Future<SharedPreferences> preferences;
 
@@ -99,6 +125,10 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     preferences = SharedPreferences.getInstance();
+    prenatal.addListener(refreshAlerts);
+    prenatal.load();
+    alertTimer = Timer.periodic(
+        const Duration(seconds: 30), (_) => prenatal.refreshDay());
   }
 
   Future<void> finishWelcome() async {
@@ -126,15 +156,19 @@ class _AppShellState extends State<AppShell> {
       });
   void tab(int index) => setState(() {
         history.clear();
-        page = ['home', 'consultation', 'menu'][index];
+        page = ['home', 'consultation', 'alerts', 'profile', 'menu'][index];
       });
   void notice(String message) => ScaffoldMessenger.of(context)
       .showSnackBar(SnackBar(content: Text(message)));
   int get activeTab => page.startsWith('menu')
-      ? 2
-      : page.startsWith('consult')
-          ? 1
-          : 0;
+      ? 4
+      : page == 'profile'
+          ? 3
+          : page.startsWith('consult')
+              ? 1
+              : page == 'alerts'
+                  ? 2
+                  : 0;
   static const signs = AlarmCatalog.titles;
   @override
   Widget build(BuildContext context) {
@@ -143,29 +177,44 @@ class _AppShellState extends State<AppShell> {
         final storage = await preferences;
         if (!mounted || page != 'splash') return;
         setState(() {
-          page = storage.getBool(completedWelcomeKey) == true
-              ? 'home'
-              : 'onboarding';
+          page = storage.containsKey(RegistrationScreen.storageKey)
+              ? (storage.getBool(completedWelcomeKey) == true
+                  ? 'home'
+                  : 'onboarding')
+              : 'registration';
           history.clear();
         });
       });
     }
+    if (page == 'registration') {
+      return RegistrationScreen(
+          onCompleted: () => setState(() {
+                intro = 0;
+                page = 'onboarding';
+                history.clear();
+              }));
+    }
     if (page == 'onboarding') return onboarding();
     final title = switch (page) {
-      'home' => 'Inicio',
+      'home' => 'MI EMBARAZO',
+      'profile' => 'MI PERFIL',
+      'controls' => 'MIS CONTROLES',
+      'alerts' => 'ALERTAS',
       'signs' => 'Signos de alarma',
-      'bleeding' => AlarmCatalog.titles[0],
-      'headache' => AlarmCatalog.titles[1],
-      'fever' => AlarmCatalog.titles[2],
-      'fluidLoss' => AlarmCatalog.titles[3],
-      'babyMovement' => AlarmCatalog.titles[4],
-      'swelling' => AlarmCatalog.titles[5],
-      'nausea' => AlarmCatalog.titles[6],
-      'fetalMovement' => AlarmCatalog.titles[7],
+      'educationalVideos' => 'VIDEOS EDUCATIVOS',
+      'dailyTips' => 'CONSEJOS DEL DÍA',
+      'bleeding' => 'ALERTA 1',
+      'headache' => 'ALERTA 2',
+      'fever' => 'ALERTA 3',
+      'fluidLoss' => 'ALERTA 4',
+      'babyMovement' => 'ALERTA 5',
+      'swelling' => 'ALERTA 6',
+      'nausea' => 'ALERTA 7',
+      'fetalMovement' => 'ALERTA 8',
       'signDetail' => '',
       'video' => 'Tenlo en cuenta',
       'search' => 'Buscar atención',
-      'contact' => 'Contactar',
+      'contact' => 'CONTACTAR AL C.S.',
       'consultation' => 'Consulta',
       'consultResult' => 'Consulta',
       _ => 'Menú',
@@ -181,13 +230,16 @@ class _AppShellState extends State<AppShell> {
             : pageAppBar(
                 context,
                 title: title,
-                leading:
-                    page == 'home' || page == 'consultation' || page == 'menu'
-                        ? null
-                        : IconButton(
-                            onPressed: back,
-                            icon: const Icon(Icons.chevron_left),
-                          ),
+                leading: page == 'home' ||
+                        page == 'consultation' ||
+                        page == 'menu' ||
+                        page == 'profile' ||
+                        page == 'alerts'
+                    ? null
+                    : IconButton(
+                        onPressed: back,
+                        icon: const Icon(Icons.chevron_left),
+                      ),
               ),
         body: SafeArea(
           child: Center(
@@ -196,22 +248,29 @@ class _AppShellState extends State<AppShell> {
               constraints: const BoxConstraints(maxWidth: 480),
               child: switch (page) {
                 'home' => home(),
+                'profile' => ProfileScreen(onControls: () => go('controls')),
+                'controls' => ControlsScreen(store: prenatal),
+                'alerts' => AlertsScreen(store: prenatal),
                 'signs' => signGrid(),
+                'educationalVideos' => const EducationalVideosScreen(),
+                'dailyTips' => const DailyTipsScreen(),
                 'signDetail' => signDetail(),
-                'bleeding' =>
-                  BleedingDetailScreen(onSeekCare: () => go('search')),
-                'headache' =>
-                  HeadacheDetailScreen(onSeekCare: () => go('search')),
-                'fever' => FeverDetailScreen(onSeekCare: () => go('search')),
-                'fluidLoss' =>
-                  FluidLossDetailScreen(onSeekCare: () => go('search')),
-                'babyMovement' =>
-                  BabyMovementDetailScreen(onSeekCare: () => go('search')),
-                'swelling' =>
-                  SwellingDetailScreen(onSeekCare: () => go('search')),
-                'nausea' => NauseaDetailScreen(onSeekCare: () => go('search')),
-                'fetalMovement' =>
-                  FetalMovementDetailScreen(onSeekCare: () => go('search')),
+                'bleeding' => BleedingDetailScreen(
+                    onSeekCare: () => go('search'), footer: alarmFooter()),
+                'headache' => HeadacheDetailScreen(
+                    onSeekCare: () => go('search'), footer: alarmFooter()),
+                'fever' => FeverDetailScreen(
+                    onSeekCare: () => go('search'), footer: alarmFooter()),
+                'fluidLoss' => FluidLossDetailScreen(
+                    onSeekCare: () => go('search'), footer: alarmFooter()),
+                'babyMovement' => BabyMovementDetailScreen(
+                    onSeekCare: () => go('search'), footer: alarmFooter()),
+                'swelling' => SwellingDetailScreen(
+                    onSeekCare: () => go('search'), footer: alarmFooter()),
+                'nausea' => NauseaDetailScreen(
+                    onSeekCare: () => go('search'), footer: alarmFooter()),
+                'fetalMovement' => FetalMovementDetailScreen(
+                    onSeekCare: () => go('search'), footer: alarmFooter()),
                 'video' => video(),
                 'search' => search(),
                 'contact' => contact(),
@@ -226,29 +285,50 @@ class _AppShellState extends State<AppShell> {
             ),
           ),
         ),
-        bottomNavigationBar: NavigationBar(
-          height: 70,
-          backgroundColor: Colors.white,
-          indicatorColor: coral.withValues(alpha: .10),
-          selectedIndex: activeTab,
-          onDestinationSelected: tab,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home, color: coral),
-              label: 'Inicio',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.medical_services_outlined),
-              selectedIcon: Icon(Icons.medical_services_outlined, color: coral),
-              label: 'Consulta',
-            ),
-            NavigationDestination(icon: Icon(Icons.menu), label: 'Menú'),
-          ],
-        ),
+        bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
+          NavigationBar(
+            height: 70,
+            backgroundColor: Colors.white,
+            indicatorColor: purple.withValues(alpha: .10),
+            selectedIndex: activeTab,
+            onDestinationSelected: tab,
+            destinations: [
+              NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home, color: purple),
+                label: 'Inicio',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.medical_services_outlined),
+                selectedIcon:
+                    Icon(Icons.medical_services_outlined, color: purple),
+                label: 'Consulta',
+              ),
+              NavigationDestination(
+                  icon: Badge(
+                      isLabelVisible: prenatal.due(DateTime.now()).isNotEmpty,
+                      label: Text('${prenatal.due(DateTime.now()).length}'),
+                      child: const Icon(Icons.notifications_none)),
+                  selectedIcon: Badge(
+                      isLabelVisible: prenatal.due(DateTime.now()).isNotEmpty,
+                      label: Text('${prenatal.due(DateTime.now()).length}'),
+                      child: const Icon(Icons.notifications_active,
+                          color: purple)),
+                  label: 'Alerta'),
+              NavigationDestination(
+                  icon: Icon(Icons.person_outline),
+                  selectedIcon: Icon(Icons.person, color: purple),
+                  label: 'Perfil'),
+              NavigationDestination(icon: Icon(Icons.menu), label: 'Menú'),
+            ],
+          ),
+        ]),
       ),
     );
   }
+
+  Widget alarmFooter() => AlarmFooter(
+      onVideos: () => go('educationalVideos'), onContact: () => go('contact'));
 
   Widget onboarding() {
     if (intro == 0) {
@@ -271,26 +351,11 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  Widget home() => ListView(
-        key: const PageStorageKey('home'),
-        primary: false,
-        padding: const EdgeInsets.fromLTRB(14, 20, 14, 20),
-        children: [
-          HomeActionCard(
-              key: const Key('home-signs'),
-              title: 'Aprender signos de alarma',
-              onStart: () => go('signs')),
-          const SizedBox(height: 30),
-          HomeActionCard(
-              key: const Key('home-attention'),
-              title: 'Decisión de buscar atención',
-              onStart: () => go('search')),
-          const SizedBox(height: 30),
-          HomeActionCard(
-              key: const Key('home-contact'),
-              title: 'Contactar al centro de salud',
-              onStart: () => go('contact')),
-        ],
+  Widget home() => PregnancyHomeScreen(
+        onSigns: () => go('signs'),
+        onControls: () => go('controls'),
+        onAdvice: () => go('dailyTips'),
+        onContact: () => go('contact'),
       );
   Widget signGrid() => ListView(
         key: PageStorageKey(page),
@@ -306,11 +371,13 @@ class _AppShellState extends State<AppShell> {
               crossAxisSpacing: 14,
               mainAxisSpacing: 20,
               mainAxisExtent:
-                  164 + (MediaQuery.textScalerOf(context).scale(13) - 13) * 7,
+                  230 + (MediaQuery.textScalerOf(context).scale(13) - 13) * 12,
             ),
             itemBuilder: (context, i) => Material(
               key: ValueKey('alarm-option-$i'),
-              color: coral,
+              color: Colors.white,
+              elevation: 2,
+              shadowColor: const Color(0x22642581),
               borderRadius: BorderRadius.circular(12),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -332,35 +399,39 @@ class _AppShellState extends State<AppShell> {
                                               ? 'nausea'
                                               : 'fetalMovement');
                 },
-                child: Stack(children: [
-                  Positioned.fill(
-                    top: 12,
-                    bottom: 12,
-                    left: 12,
-                    right: 12,
-                    child: Center(
-                        child: Text(
-                      signs[i],
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          height: 1.2,
-                          fontWeight: FontWeight.bold),
-                    )),
-                  ),
-                  Positioned(
-                      bottom: 12,
-                      right: 12,
-                      child: Container(
-                        width: 28,
-                        height: 28,
-                        decoration: const BoxDecoration(
-                            color: Colors.white, shape: BoxShape.circle),
-                        child: const Icon(Icons.chevron_right,
-                            color: coral, size: 27),
-                      )),
-                ]),
+                child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(children: [
+                      Expanded(
+                          child: Row(children: [
+                        Expanded(
+                            child: Transform.flip(
+                                flipX: i == 1 || i == 2,
+                                child: Image.asset(
+                                    [
+                                      'assets/images/alerta_sangrado.png',
+                                      'assets/images/alerta_dolor_cabeza.png',
+                                      'assets/images/alerta_fiebre.png',
+                                      'assets/images/alerta_perdida_liquido.png',
+                                      'assets/images/alerta_disminucion_movimiento.png',
+                                      'assets/images/alerta_hinchazon.png',
+                                      'assets/images/alerta_nauseas_vomitos.png',
+                                      'assets/images/alerta_ausencia_movimientos.png',
+                                    ][i],
+                                    fit: BoxFit.contain,
+                                    excludeFromSemantics: true))),
+                        const Icon(Icons.chevron_right,
+                            color: purple, size: 25),
+                      ])),
+                      const SizedBox(height: 10),
+                      Text(signs[i],
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              color: ink,
+                              fontSize: 13,
+                              height: 1.2,
+                              fontWeight: FontWeight.bold)),
+                    ])),
               ),
             ),
           ),
@@ -414,7 +485,7 @@ class _AppShellState extends State<AppShell> {
           const Text(
             'No esperes, no te automediques.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: coral, fontSize: 17),
+            style: TextStyle(color: purple, fontSize: 17),
           ),
           Padding(
             padding: const EdgeInsets.all(24),
@@ -444,7 +515,7 @@ class _AppShellState extends State<AppShell> {
           PrimaryButton('Ver información', onPressed: () => go('signDetail')),
           const SizedBox(height: 24),
           Material(
-            color: coral,
+            color: purple,
             borderRadius: BorderRadius.circular(12),
             child: InkWell(
               onTap: () {
@@ -486,7 +557,7 @@ class _AppShellState extends State<AppShell> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: coral, size: 24),
+            Icon(icon, color: purple, size: 24),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
@@ -495,7 +566,7 @@ class _AppShellState extends State<AppShell> {
                   Text(
                     title,
                     style: const TextStyle(
-                      color: coral,
+                      color: purple,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -656,7 +727,7 @@ class FeatureCard extends StatelessWidget {
                           vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color: coral,
+                          color: purple,
                           borderRadius: BorderRadius.circular(7),
                         ),
                         child: const Text(
@@ -699,14 +770,14 @@ class Illustration extends StatelessWidget {
             Positioned(
               top: 38,
               right: 34,
-              child: Icon(Icons.auto_awesome, color: coral, size: 32),
+              child: Icon(Icons.auto_awesome, color: purple, size: 32),
             ),
             Positioned(
               bottom: 45,
               left: 30,
               child: Icon(
                 Icons.favorite,
-                color: coral.withValues(alpha: .6),
+                color: purple.withValues(alpha: .6),
                 size: 28,
               ),
             ),
@@ -745,7 +816,7 @@ class Illustration extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: const BoxDecoration(
-                  color: coral,
+                  color: purple,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -778,6 +849,6 @@ class ChoiceTile extends StatelessWidget {
           onTap: onTap,
           leading: Icon(
               selected ? Icons.radio_button_checked : Icons.radio_button_off,
-              color: selected ? coral : Colors.grey),
+              color: selected ? purple : Colors.grey),
           title: Text(label)));
 }

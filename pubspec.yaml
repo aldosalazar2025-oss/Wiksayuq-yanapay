@@ -1,15 +1,21 @@
 name: wiksayuq_yanapay
 description: Aplicación Wiksayuq Yanapay.
 publish_to: none
-version: 1.0.2+3
+version: 1.2.1+4
 environment:
   sdk: '>=3.6.0 <4.0.0'
   flutter: '>=3.27.0'
 dependencies:
+  flutter_localizations:
+    sdk: flutter
   shared_preferences: ^2.5.3
   video_player: ^2.10.0
   flutter:
     sdk: flutter
+  url_launcher: ^6.3.3
+  image_picker: ^1.2.4
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -39,3 +45,20 @@ flutter:
     - assets/videos/disminucion_movimientos_fetales.mp4
 
     - assets/video_thumbnails/
+    - assets/images/gestante_coral.png
+    - assets/images/escudo_uncp.png
+    - assets/images/bienvenida_bebe_visible.png
+    - assets/images/bienvenida_retrato_morado.png
+    - assets/images/bienvenida_puesto_salud.png
+    - assets/images/inicio_alarma.png
+    - assets/images/inicio_controles.png
+    - assets/images/inicio_consejos.png
+    - assets/images/inicio_contacto.png
+    - assets/images/alerta_sangrado.png
+    - assets/images/alerta_dolor_cabeza.png
+    - assets/images/alerta_fiebre.png
+    - assets/images/alerta_perdida_liquido.png
+    - assets/images/alerta_disminucion_movimiento.png
+    - assets/images/alerta_hinchazon.png
+    - assets/images/alerta_nauseas_vomitos.png
+    - assets/images/alerta_ausencia_movimientos.png

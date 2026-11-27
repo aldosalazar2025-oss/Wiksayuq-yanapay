@@ -1,83 +1,45 @@
-# Wiksayuq Yanapay — Versión 1.0.2
+# Wiksayuq Yanapay - Versión 1.2.1
 
-Proyecto Flutter completo con código fuente, imágenes, videos y recursos Android/web.
+Aplicación Flutter de orientación durante el embarazo, desarrollada por GRUPO SLZ. Incluye el código fuente y los recursos Android/web.
 
-## Compilar
+## Compilar en Windows
 
-SDK recomendado y usado en las pruebas: Flutter 3.47.2 estable / Dart 3.13.2. Se requiere Android SDK y Java compatible (la configuración del proyecto usa Java 17).
+Se ha trabajado con Flutter 3.47.2 y Dart 3.13.2. Instala Flutter, Android SDK y Java compatible con el proyecto (Java 17).
 
-Abre la carpeta `wiksayuq_yanapay` en Android Studio o VS Code y ejecuta:
-
-```sh
+```powershell
 flutter pub get
+flutter analyze
 flutter test
 flutter build apk --release
 ```
 
-APK resultante: `build/app/outputs/flutter-apk/app-release.apk`.
+APK: `build/app/outputs/flutter-apk/app-release.apk`.
+También puedes ejecutar `compilar_android.cmd`. La configuración actual utiliza firma de depuración para el APK release; configura una clave propia antes de distribuir en una tienda.
 
-En Windows también puedes ejecutar `compilar_android.cmd`. El script resuelve dependencias, analiza, prueba y genera el APK.
+## Funciones
 
-Para ejecutar en un dispositivo o en Chrome:
+- Registro de gestante: nombre, DNI, FUR, establecimiento y celular peruano de MI DR. El centro inicial editable es CS Chilca; no hay teléfono predeterminado.
+- Bienvenida en tres pasos, tema morado, nuevo icono y calendarios en español de Perú.
+- MI EMBARAZO: semana estimada desde la FUR y barra animada con referencia de 40 semanas.
+- Ocho alertas ilustradas, láminas ampliables y pie al final del contenido. Videos educativos reúne los cinco MP4 disponibles, con miniaturas, buscador y reproductor con controles superpuestos.
+- Consulta: selección, preguntas y resultado en pantallas sucesivas. Reiniciar limpia la prueba y vuelve al inicio. Las alertas permiten seleccionar un contacto en la pantalla roja y abrir el marcador.
+- Perfil: foto desde galería, edición de MI DR. y resumen de controles. MIS CONTROLES registra nombre, fecha y centro. Los controles pendientes del día aparecen en ALERTAS con contador; cumplirlos los marca en verde.
+- Contactar: contactos editables, llamadas mediante el marcador y mapa con coordenadas editables. Google Maps abre la ruta al destino. WhatsApp utiliza MI DR. y permite preparar mensajes desde Consulta.
+- Quince consejos informativos con iconos. Menú con créditos y términos de uso.
 
-```sh
-flutter run
-flutter run -d chrome
-```
+## Datos y límites
 
-Para web:
+La app orienta; no realiza diagnósticos ni sustituye atención profesional. Consulta no es una escala clínica validada. Los criterios y fuentes están en `FUENTES_CONSULTA.md` y `FUENTES.md`.
 
-```sh
-flutter build web --release
-```
+El perfil, foto, controles, contactos y coordenadas se guardan localmente mediante shared_preferences. Las respuestas de Consulta son temporales. Las alertas de controles funcionan dentro de la app y no son notificaciones programadas con la aplicación cerrada ni reservas de citas.
 
-La carpeta `build/web` se sirve por HTTP. Para publicar en una tienda, configura tu propia firma Android; el proyecto conserva la firma de desarrollo del generador Flutter.
+Los mapas descargan teselas de OpenStreetMap; su uso debe respetar la política del proveedor. WhatsApp, el marcador y Google Maps son servicios externos. Los mensajes y las llamadas requieren la confirmación del usuario.
 
-## Incluido
+## Estructura y comprobaciones
 
-- Versión de aplicación 1.0.2 y número de compilación Android 3; el menú muestra únicamente `Versión 1.0.2`.
-- Icono WY con fondo adaptativo coral y recursos web.
-- Portada animada. La bienvenida se muestra hasta llegar por primera vez a Inicio; después, cada apertura reproduce la animación y va directamente a Inicio.
-- Tres pantallas de bienvenida con las imágenes y textos proporcionados, Regresar, Omitir y COMENZAR.
-- Inicio con tres tarjetas de fotografía y botones Iniciar.
-- Ocho opciones de signos de alarma, centradas y en negrita. Se eliminó Tenlo en cuenta.
-- Títulos completos en varias líneas y coincidentes con los textos de sus tarjetas, también en los visores de imágenes.
-- Láminas que se abren a pantalla completa, con zoom, desplazamiento y restablecimiento.
-- Carruseles horizontales: fotos antes de los videos. Todos los archivos están incluidos como assets.
-- Miniaturas reales extraídas del primer segundo de los cinco videos.
-- Reproductor de altura acotada con controles sobre la imagen: reproducción/pausa, sonido, avance/retroceso, barra de posición y pantalla completa. Los controles también están disponibles antes de iniciar el video. No hay desplazamiento interno para acceder a ellos.
-- Buscar atención con tres imágenes deslizables y lista informativa de documentos, sin casillas seleccionables.
-- Contactar con el texto solicitado de la maqueta, incluidas las líneas de ejemplo y los horarios repetidos.
-- Consulta en tres pasos para las cinco opciones solicitadas: elegir, ingresar datos y resultado. Incluye Volver, repetir la prueba y Contactar.
-- Menú con ventanas, fondo difuminado, cierre con X y textos de las capturas.
+- `lib/`: pantallas, componentes y reglas.
+- `assets/`: imágenes, videos, miniaturas e iconos.
+- `android/`, `web/`: proyectos de plataforma.
+- `test/`: pruebas de lógica e interfaz para los flujos actuales.
 
-## Consulta y datos
-
-La consulta es orientación sobre señales de alarma, no un diagnóstico ni una escala clínica validada. Los criterios y sus fuentes se documentan en `FUENTES_CONSULTA.md`; el equipo clínico responsable debe revisarlos antes de un uso asistencial.
-
-Los resultados celestes indican que no se identificó la señal evaluada o que la valoración es indeterminada; no garantizan normalidad. Las respuestas No sé no se consideran negativas. El reinicio limpia los datos y vuelve al ingreso de la misma prueba; Volver en Resultados regresa a la selección.
-
-Los datos de consulta son temporales: no se guardan ni se transmiten. Solo se guarda localmente la finalización de la bienvenida. Contactar abre la pantalla informativa; no realiza llamadas, envía mensajes ni consulta un directorio externo.
-
-## Dependencias y estructura
-
-- `shared_preferences`: recordar la bienvenida.
-- `video_player`: reproducir los MP4 locales.
-- `lib/`: pantallas, reglas y componentes.
-- `assets/images/`, `assets/videos/`, `assets/video_thumbnails/`: recursos incluidos.
-- `assets/branding/`: icono original y vista de control.
-- `android/` y `web/`: proyectos de plataforma.
-- `test/`: pruebas de reglas y de interfaz.
-- `FUENTES.md` y `FUENTES_CONSULTA.md`: fuentes de los textos investigados.
-
-## Verificación de esta entrega
-
-27 de octubre de 2026:
-
-- 30 pruebas aprobadas.
-- Análisis de `lib` y `test`: sin incidencias de código.
-- Se verificaron miniaturas y ubicación de todos los controles dentro del marco del reproductor.
-- Los controles de reproducción, sonido, avance y entrada/salida de pantalla completa se probaron con un adaptador de video simulado. La decodificación real y el icono deben comprobarse en Android.
-- No se compiló un APK de esta versión en esta entrega. Se entrega el proyecto para compilarlo con los comandos anteriores.
-
-Las láminas y videos se incorporan sin modificar su contenido. Las miniaturas corresponden a fotogramas de los archivos originales.
+Las pruebas de reproducción utilizan una plataforma simulada. Comprueba la decodificación, galería, llamadas, WhatsApp, ubicación e icono en un dispositivo Android real. El PDF breve de uso está incluido en `docs/`.

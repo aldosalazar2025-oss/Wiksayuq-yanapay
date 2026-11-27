@@ -1,3 +1,7 @@
+import 'whatsapp_roof_button.dart';
+import 'whatsapp_message_dialog.dart';
+import 'emergency_screen.dart';
+import 'app_colors.dart';
 import 'package:flutter/material.dart';
 import 'consultation_rules.dart';
 
@@ -9,7 +13,7 @@ class ConsultationScreen extends StatefulWidget {
 }
 
 class _ConsultationScreenState extends State<ConsultationScreen> {
-  static const coral = Color(0xFFFF5F73);
+  static const purple = AppColors.primary;
   int step = 0;
   ConsultationTest? selected;
   final temperature = TextEditingController();
@@ -67,13 +71,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
     changeStep(2);
   }
 
-  void restart() {
-    answers.clear();
-    temperature.clear();
-    weeks.clear();
-    result = null;
-    changeStep(1);
-  }
+  void restart() => reset();
 
   void reset() {
     answers.clear();
@@ -95,10 +93,47 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
           primary: false,
           padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
           children: [
-            stage(0, 'Seleccione tipo de prueba',
-                step == 0 ? selectForm() : null),
-            stage(1, 'Ingrese los datos', step == 1 ? inputForm() : null),
-            stage(2, 'Resultados', step == 2 ? results() : null, last: true),
+            if (step == 0) ...[
+              Padding(
+                padding: const EdgeInsets.only(bottom: 24),
+                child: Semantics(
+                    button: true,
+                    child: Material(
+                      color: const Color(0xFFDDF5E5),
+                      borderRadius: BorderRadius.circular(24),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () => showDialog<void>(
+                            context: context,
+                            builder: (_) => const WhatsAppMessageDialog()),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 10),
+                          child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                ExcludeSemantics(
+                                    child: IgnorePointer(
+                                        child: WhatsAppRoofButton(
+                                            animate: false))),
+                                SizedBox(width: 10),
+                                Flexible(
+                                    child: Text('Escríbenos por WhatsApp',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                            color: Color(0xFF176A3B),
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w700))),
+                              ]),
+                        ),
+                      ),
+                    )),
+              ),
+              stage(0, 'SELECCIONA TIPO DE PRUEBA', selectForm(), last: true),
+            ],
+            if (step == 1)
+              stage(1, 'INGRESA LOS DATOS', inputForm(), last: true),
+            if (step == 2) stage(2, 'RESULTADOS', results(), last: true),
             if (step != 2)
               const Padding(
                   padding: EdgeInsets.only(top: 18),
@@ -116,13 +151,13 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
               left: 13,
               top: 28,
               bottom: 0,
-              child: Container(width: 1, color: coral)),
+              child: Container(width: 1, color: purple)),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(
               width: 28,
               height: 28,
               decoration:
-                  const BoxDecoration(shape: BoxShape.circle, color: coral),
+                  const BoxDecoration(shape: BoxShape.circle, color: purple),
               child: Center(
                   child: Text('${number + 1}',
                       style:
@@ -138,7 +173,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(title,
                                 style: const TextStyle(
-                                    color: coral,
+                                    color: purple,
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600))),
                         if (body != null) ...[const SizedBox(height: 24), body],
@@ -161,7 +196,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                           selected == test
                               ? Icons.circle
                               : Icons.circle_outlined,
-                          color: coral,
+                          color: purple,
                           size: 23),
                       const SizedBox(width: 12),
                       Expanded(
@@ -182,7 +217,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
   Widget inputForm() =>
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Prueba seleccionada: ${selected!.label}',
-            style: const TextStyle(color: coral, fontSize: 12)),
+            style: const TextStyle(color: purple, fontSize: 12)),
         const SizedBox(height: 20),
         if (selected == ConsultationTest.fever)
           TextField(
@@ -237,7 +272,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                 answers.removeWhere((key, _) => !visible.contains(key));
                 error = null;
               }),
-              selectedColor: const Color(0xFFFFDDE3),
+              selectedColor: AppColors.primaryLight,
             )
         ]),
       ]));
@@ -250,7 +285,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
     };
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('Prueba seleccionada: ${selected!.label}',
-          style: const TextStyle(color: coral, fontSize: 12)),
+          style: const TextStyle(color: purple, fontSize: 12)),
       if (selected == ConsultationTest.fever)
         Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -299,7 +334,9 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
       const SizedBox(height: 32),
       if (value.needsContact) ...[
         FilledButton(
-            onPressed: widget.onContact,
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) =>
+                    EmergencyScreen(test: selected!, reason: value.message))),
             child: const Text('Contactar al centro de salud',
                 textAlign: TextAlign.center)),
         const SizedBox(height: 18)
@@ -331,7 +368,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
           onPressed: onPressed,
           style: FilledButton.styleFrom(
               minimumSize: const Size(105, 36),
-              backgroundColor: secondary ? const Color(0xFF656565) : coral,
+              backgroundColor: secondary ? const Color(0xFF656565) : purple,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8)),
           child: Text(text,
               textAlign: TextAlign.center,

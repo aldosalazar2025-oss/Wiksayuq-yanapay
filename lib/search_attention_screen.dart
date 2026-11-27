@@ -1,3 +1,4 @@
+import 'app_colors.dart';
 import 'package:flutter/material.dart';
 
 class SearchAttentionScreen extends StatelessWidget {
@@ -64,8 +65,7 @@ class SearchAttentionScreen extends StatelessWidget {
                             height: 20,
                             decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                border: Border.all(
-                                    color: const Color(0xFFFF5F73))))),
+                                border: Border.all(color: AppColors.primary)))),
                     const SizedBox(width: 14),
                     Expanded(
                         child:
@@ -82,7 +82,7 @@ class SearchAttentionScreen extends StatelessWidget {
                 child: FilledButton(
                   onPressed: onContact,
                   style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFFF5F73),
+                      backgroundColor: AppColors.primary,
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12))),
                   child: const Text('Contactar al centro de salud',

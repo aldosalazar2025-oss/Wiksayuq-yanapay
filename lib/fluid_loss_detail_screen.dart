@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'section_media_carousel.dart';
 
 class FluidLossDetailScreen extends StatelessWidget {
-  const FluidLossDetailScreen({super.key, required this.onSeekCare});
+  const FluidLossDetailScreen(
+      {super.key, required this.onSeekCare, this.footer});
   final VoidCallback onSeekCare;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) => ListView(
@@ -12,6 +14,12 @@ class FluidLossDetailScreen extends StatelessWidget {
         primary: false,
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         children: [
+          Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Text(AlarmCatalog.titles[3],
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold))),
           const Padding(
               padding: EdgeInsets.symmetric(horizontal: 12),
               child: Text(
@@ -29,9 +37,10 @@ class FluidLossDetailScreen extends StatelessWidget {
             key: Key('fluid-loss-media-carousel'),
             title: AlarmCatalog.titles[3],
             photos: ['assets/images/perdida_liquido.jpeg'],
-            videos: ['assets/videos/perdida_liquido_amniotico.mp4'],
+            videos: [],
             videoKeyPrefix: 'fluid-loss-video',
           ),
+          if (footer != null) ...[const SizedBox(height: 24), footer!],
         ],
       );
 }

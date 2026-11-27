@@ -1,11 +1,14 @@
+import 'app_colors.dart';
 import 'page_app_bar.dart';
 import 'alarm_catalog.dart';
 import 'package:flutter/material.dart';
 import 'medical_poster.dart';
 
 class BabyMovementDetailScreen extends StatelessWidget {
-  const BabyMovementDetailScreen({super.key, required this.onSeekCare});
+  const BabyMovementDetailScreen(
+      {super.key, required this.onSeekCare, this.footer});
   final VoidCallback onSeekCare;
+  final Widget? footer;
   static const imageAsset = 'assets/images/disminucion_movimiento_bebe.png';
 
   void openPoster(BuildContext context) {
@@ -28,6 +31,12 @@ class BabyMovementDetailScreen extends StatelessWidget {
         primary: false,
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         children: [
+          Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Text(AlarmCatalog.titles[4],
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold))),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 12),
             child: Text(
@@ -51,7 +60,7 @@ class BabyMovementDetailScreen extends StatelessWidget {
               key: const Key('baby-movement-poster-preview'),
               clipBehavior: Clip.antiAlias,
               borderRadius: BorderRadius.circular(14),
-              color: const Color(0xFFFF5F73),
+              color: AppColors.primary,
               child: InkWell(
                 onTap: () => openPoster(context),
                 child: Column(children: [
@@ -79,6 +88,7 @@ class BabyMovementDetailScreen extends StatelessWidget {
               ),
             ),
           ),
+          if (footer != null) ...[const SizedBox(height: 24), footer!],
         ],
       );
 }
